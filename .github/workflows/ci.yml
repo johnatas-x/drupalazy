@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck drupalazy.sh tests/*.bats
+
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install bats
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then brew install bats-core; else sudo apt-get update && sudo apt-get install -y bats; fi
+      - run: bats tests
+      # macOS default bash (3.2), the one used by "bash <(curl ...)".
+      - name: bats with /bin/bash 3.2
+        if: runner.os == 'macOS'
+        run: PATH="/bin:$PATH" /bin/bash --version && bats tests
