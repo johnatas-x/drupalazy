@@ -196,6 +196,7 @@ version_compare() {
 is_compatible() {
   local group token number has_lower has_upper covered
   local -a tokens
+  local newline=$'\n'
 
   # Split the constraint on "||" (one group = one set of AND conditions).
   while read -r group; do
@@ -215,7 +216,7 @@ is_compatible() {
       fi
 
       case "$token" in
-        [\^~]*)
+        [~^]*)
           # ^N or ~N: compatible if the major version is the target one.
           [ "${number%%.*}" -eq "$TARGET_VERSION" ] || covered=0
           has_lower=1
@@ -244,7 +245,7 @@ is_compatible() {
     if (( covered && (has_lower || has_upper) )); then
       return 0
     fi
-  done < <(sed 's/||/\n/g' <<< "$value")
+  done <<< "${value//||/$newline}"
 
   return 1
 }
